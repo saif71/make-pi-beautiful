@@ -5,10 +5,10 @@
 It is an extension for the [Pi coding agent](https://github.com/earendil-works/pi) that makes pi beautiful.
 
 It makes this shit
-![before](./assets/before.png)
+![before](https://raw.githubusercontent.com/saif71/make-pi-beautiful/main/assets/before.png)
 
 to that shit
-![after](./assets/after.png)
+![after](https://raw.githubusercontent.com/saif71/make-pi-beautiful/main/assets/after.png)
 
 ## Install
 

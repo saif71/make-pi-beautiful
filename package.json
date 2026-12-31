@@ -1,6 +1,6 @@
 {
   "name": "make-pi-beautiful",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Right-aligned messages, a framed prompt, compact tool output and a session sidebar for Pi.",
   "license": "MIT",
   "author": "saif71 (https://github.com/saif71)",

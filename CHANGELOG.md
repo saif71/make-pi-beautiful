@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.1.1]
+
+- Use absolute README image URLs so the before/after screenshots also render on npm.
+
 ## [0.1.0]
 
 - Right-align user messages and frame the prompt.
