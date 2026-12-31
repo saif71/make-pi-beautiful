@@ -1,0 +1,51 @@
+{
+  "name": "make-pi-beautiful",
+  "version": "0.1.0",
+  "description": "Right-aligned messages, a framed prompt, compact tool output and a session sidebar for Pi.",
+  "license": "MIT",
+  "author": "saif71 (https://github.com/saif71)",
+  "type": "module",
+  "keywords": [
+    "pi-package",
+    "pi-extension",
+    "pi-coding-agent",
+    "tui",
+    "sidebar"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/saif71/make-pi-beautiful.git"
+  },
+  "homepage": "https://github.com/saif71/make-pi-beautiful#readme",
+  "bugs": {
+    "url": "https://github.com/saif71/make-pi-beautiful/issues"
+  },
+  "engines": {
+    "node": ">=22.19.0"
+  },
+  "files": [
+    "make-pi-beautiful.ts",
+    "CHANGELOG.md"
+  ],
+  "pi": {
+    "extensions": [
+      "./make-pi-beautiful.ts"
+    ]
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "peerDependencies": {
+    "@earendil-works/pi-coding-agent": ">=1.12.0 <2",
+    "@earendil-works/pi-tui": ">=1.12.0 <2"
+  },
+  "devDependencies": {
+    "@earendil-works/pi-coding-agent": "1.12.0",
+    "@earendil-works/pi-tui": "1.12.0",
+    "@types/node": "^24.0.0",
+    "typescript": "^7.1.2"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}
