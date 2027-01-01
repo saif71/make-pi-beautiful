@@ -32,6 +32,12 @@ Use `/clean off` to inspect tool output without changing the layout. Collapsing 
 
 The extension saves the layout and sidebar switches in `make-pi-beautiful.json` in its agent directory (normally `~/.pi/agent/`). The `/clean` switch lasts until you toggle the layout or start a new session.
 
+## Git status
+
+The sidebar shows the current branch, worktree directory name, uncommitted file count and staged file count. Uncommitted includes staged, unstaged and untracked files, counting each file once; staged files are also counted separately. Renames count as one file. Detached HEAD shows the short commit ID.
+
+Git status refreshes every two seconds while the sidebar is visible, including changes made outside Pi. Outside a repository, the section shows "Not a Git repository". If Git cannot read the status, it shows "Git status unavailable" instead of stale counts.
+
 ## License
 
 [MIT](LICENSE)

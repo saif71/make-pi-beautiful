@@ -3,6 +3,7 @@ import { HStack, Text, TuiMainScreen, compositeTuiLine, isViewportTUI, replaceCo
 import { readFileSync, renameSync, writeFileSync, lstatSync, unlinkSync } from "node:fs";
 import { join } from "node:path";
 import { randomUUID } from "node:crypto";
+import { readGitStatus, type GitStatus } from "./git-status.ts";
 
 const preference = join(getAgentDir(), "make-pi-beautiful.json");
 
@@ -93,7 +94,7 @@ function branchStats(ctx: ExtensionContext) {
   return { turns, input, output, read, written, cost, speed, peak, average: timedTokens / seconds, skills };
 }
 
-function sidebarPanel(pi: ExtensionAPI, ctx: ExtensionContext, tui: TUI, liveSpeed: () => number): Component {
+function sidebarPanel(pi: ExtensionAPI, ctx: ExtensionContext, tui: TUI, liveSpeed: () => number, gitStatus: () => GitStatus | undefined): Component {
   let leaf: string | null | undefined;
   let stats: ReturnType<typeof branchStats>;
   let refreshAt = 0;
@@ -132,10 +133,18 @@ function sidebarPanel(pi: ExtensionAPI, ctx: ExtensionContext, tui: TUI, liveSpe
       const filled = Math.round(inner * Math.min(1, Math.max(0, (percent ?? 0) / 100)));
       const total = stats.input + stats.read + stats.written;
       const hit = total ? Math.round(stats.read * 100 / total) + "%" : "–";
+      const git = gitStatus();
+      const gitRows = git?.state === "ready" ? [
+        pair(dim("Branch"), truncateToWidth(replaceControlCharacters(git.branch), inner - 10)),
+        pair(dim("Worktree"), truncateToWidth(replaceControlCharacters(git.worktree), inner - 10)),
+        pair("Uncommitted", `${git.uncommitted} ${git.uncommitted === 1 ? "file" : "files"}`),
+        pair("Staged", `${git.staged} ${git.staged === 1 ? "file" : "files"}`),
+      ] : [dim(!git ? "Loading…" : git.state === "no-repository" ? "Not a Git repository" : "Git status unavailable")];
       const rows = [
         pair(accent("Session"), dim(ctx.sessionManager.getSessionId().slice(0, 8))),
         pair(replaceControlCharacters(ctx.model?.id ?? "No model"), dim(pi.getThinkingLevel())),
         pair(dim(`${stats.turns} ${stats.turns === 1 ? "turn" : "turns"}`), dim(`↑${n(stats.input)} ↓${n(stats.output)}  $${stats.cost.toFixed(2)}`)),
+        "", accent("GIT"), ...gitRows,
         "", pair(accent("CONTEXT"), `${percent == null ? "–" : Math.round(percent) + "%"}  ${usage?.tokens == null ? "?" : n(usage.tokens)}/${usage ? n(usage.contextWindow) : "?"}`),
         theme.fg((percent ?? 0) >= 85 ? "warning" : "accent", "█".repeat(filled)) + dim("░".repeat(inner - filled)),
         "", pair(accent("SPEED"), accent("CACHE")),
@@ -228,7 +237,26 @@ function mountSidebar(mode: InteractiveMode, pi: ExtensionAPI, ctx: ExtensionCon
     if (elapsed > 0) streamingSpeed = message.usage.output * 1000 / elapsed;
   });
   const stopEnd = pi.on("message_end", () => { streamingSpeed = 0; });
-  const panel = sidebarPanel(pi, ctx, tui, () => streamingSpeed);
+  let gitStatus: GitStatus | undefined;
+  let refreshing = false;
+  const gitAbort = new AbortController();
+  const refreshGit = async () => {
+    if (!visible() || refreshing || gitAbort.signal.aborted) return;
+    refreshing = true;
+    try {
+      const status = await readGitStatus(ctx.cwd, gitAbort.signal);
+      if (!gitAbort.signal.aborted) {
+        gitStatus = status;
+        tui.requestRender();
+      }
+    } finally {
+      refreshing = false;
+    }
+  };
+  const gitTimer = setInterval(() => { void refreshGit(); }, 2000);
+  gitTimer.unref();
+  void refreshGit();
+  const panel = sidebarPanel(pi, ctx, tui, () => streamingSpeed, () => gitStatus);
   const split = new HStack([
     { component: margin, basis: chatPadding, shrink: 0, visible: padded },
     { component: root, basis: 0, grow: 1 },
@@ -265,6 +293,8 @@ function mountSidebar(mode: InteractiveMode, pi: ExtensionAPI, ctx: ExtensionCon
   footer.render = renderFooter;
   tui.requestRender();
   return () => {
+    clearInterval(gitTimer);
+    gitAbort.abort();
     stopUpdates();
     stopEnd();
     if (proto.render === render) proto.render = original;

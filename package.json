@@ -1,6 +1,6 @@
 {
   "name": "make-pi-beautiful",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "description": "Right-aligned messages, a framed prompt, compact tool output and a session sidebar for Pi.",
   "license": "MIT",
   "author": "saif71 (https://github.com/saif71)",
@@ -25,6 +25,7 @@
   },
   "files": [
     "make-pi-beautiful.ts",
+    "git-status.ts",
     "CHANGELOG.md"
   ],
   "pi": {
@@ -33,6 +34,7 @@
     ]
   },
   "scripts": {
+    "test": "node --test test/*.test.ts",
     "typecheck": "tsc -p tsconfig.json"
   },
   "peerDependencies": {
